@@ -20,7 +20,7 @@ python -m finnish_scrabble
 
 Peli avautuu selaimeen osoitteeseen `http://localhost:8765`. Portin voi vaihtaa: `--port 9000`. Keskeneräinen peli säilyy niin kauan kuin palvelin on käynnissä.
 
-Pelaajia voi olla 2–4, ihmisiä samalla koneella tai tietokonevastustajia (helppo, keskitaso, vaikea, paras siirto).
+Pelaajia voi olla 2–4, ihmisiä samalla koneella tai tietokonevastustajia (helppo, keskitaso, vaikea, paras siirto). Ihmistä ei tarvita: jos kaikki pelaajat ovat tietokoneita, ne pelaavat keskenään kolmen sekunnin välein ja voit seurata peliä.
 
 Omalla vuorolla **Näytä paras siirto** asettaa laudalle siirron, josta saa eniten pisteitä. Siirto pelataan vasta, kun painat Pelaa sana.
 

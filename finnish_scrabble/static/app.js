@@ -9,6 +9,7 @@ const SQUARES = {
 };
 const LEVELS = { helppo: "helppo", keskitaso: "keskitaso", vaikea: "vaikea", paras: "paras siirto" };
 const AI_DELAY = 700;
+const BOTS_ONLY_DELAY = 3000; // kun botit pelaavat keskenään, siirtoja ehtii seurata
 
 let gameId = null;
 let state = null;
@@ -56,7 +57,8 @@ async function receive(next) {
   while (!state.finished && state.players[state.turn].level) {
     render();
     const id = gameId;
-    await new Promise((resolve) => setTimeout(resolve, AI_DELAY));
+    await new Promise((resolve) => setTimeout(resolve, botsOnly() ? BOTS_ONLY_DELAY : AI_DELAY));
+    if (id !== gameId) return;
     const after = await api(`/api/games/${id}/ai`, {});
     if (id !== gameId) return;
     setState(after);
@@ -82,6 +84,7 @@ function setState(next) {
 
 // --- Laattojen siirtely ---
 
+const botsOnly = () => state.players.every((p) => p.level);
 const myTurn = () => !busy && !state.finished && state.viewer === state.turn && !curtainNeeded();
 const pending = () => hand.filter((t) => t.row !== null);
 const placements = () => pending().map((t) => ({
@@ -335,7 +338,8 @@ function render() {
   $("status").classList.toggle("error", Boolean(status.error));
 
   const active = myTurn();
-  $("actions").hidden = Boolean(exchanging) || state.finished && !canChallenge();
+  $("rack").hidden = botsOnly();
+  $("actions").hidden = botsOnly() || Boolean(exchanging) || state.finished && !canChallenge();
   $("exchange-actions").hidden = !exchanging;
   $("play").disabled = !active || !pending().length;
   $("recall").disabled = !active || !pending().length;

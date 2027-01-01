@@ -42,8 +42,6 @@ class App:
             if level is not None and level not in LEVELS:
                 raise ValueError("Tuntematon taso")
             players.append(Player(name, level))
-        if all(player.is_ai for player in players):
-            raise IllegalMove("Mukana pitää olla ainakin yksi ihmispelaaja.")
         game = Game(players, self.lexicon, challenge_mode=bool(data.get("challenge")))
         while len(self.games) >= MAX_GAMES:
             del self.games[next(iter(self.games))]

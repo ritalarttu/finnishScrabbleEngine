@@ -24,9 +24,16 @@ class AppTest(unittest.TestCase):
         game.players[0].rack = list("TALOEEE")
         return game
 
-    def test_requires_human(self):
-        with self.assertRaises(IllegalMove):
-            self.app.create({"players": [KONE, KONE]})
+    def test_computers_can_play_without_humans(self):
+        self.app.lexicon = Lexicon.load()
+        state = self.app.create({"players": [KONE, KONE]})
+        game = self.app.games[state["id"]]
+        for _ in range(300):
+            self.assertEqual((state["viewer"], state["rack"]), (None, []))
+            if state["finished"]:
+                break
+            state = self.app.act(game, "ai", {})
+        self.assertTrue(state["finished"])
 
     def test_other_racks_are_hidden(self):
         game = self.start([ANNA, KONE])
