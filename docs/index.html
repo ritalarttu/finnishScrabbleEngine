@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suomenkielinen Scrabble – ilmainen sanapeli tietokoneelle</title>
+<meta name="description" content="Pelaa Scrabblea suomeksi ilmaiseksi: tietokonetta vastaan tai kavereiden kanssa samalla koneella. Kotuksen sanalista, neljä vaikeustasoa ja parhaan siirron haku.">
+<link rel="canonical" href="https://ritalarttu.github.io/finnishScrabbleEngine/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fi_FI">
+<meta property="og:title" content="Suomenkielinen Scrabble">
+<meta property="og:description" content="Ilmainen suomenkielinen Scrabble tietokonetta tai kavereita vastaan.">
+<meta property="og:url" content="https://ritalarttu.github.io/finnishScrabbleEngine/">
+<meta property="og:image" content="https://ritalarttu.github.io/finnishScrabbleEngine/peli.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23f3dfb4'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='%232a2013'%3ES%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Suomenkielinen Scrabble",
+  "description": "Ilmainen suomenkielinen Scrabble tietokonetta tai kavereita vastaan.",
+  "url": "https://ritalarttu.github.io/finnishScrabbleEngine/",
+  "image": "https://ritalarttu.github.io/finnishScrabbleEngine/peli.png",
+  "downloadUrl": "https://github.com/ritalarttu/finnishScrabbleEngine/archive/refs/heads/main.zip",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "inLanguage": "fi",
+  "license": "https://opensource.org/license/mit",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+}
+</script>
+<style>
+:root {
+  --page: #e4eaec; --panel: #f6f8f8; --ink: #17303d; --muted: #486069; --line: #b9c7cc;
+  --accent: #0f5c7a; --tile: #f3dfb4; --tile-edge: #c9a968;
+  color: var(--ink); background: var(--page);
+  font: 1.0625rem/1.6 "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main, footer { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid #b36b00; outline-offset: 2px; }
+header { padding: 3.5rem 0 2rem; max-width: 42rem; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); line-height: 1.08; letter-spacing: -.025em; margin: 0 0 1rem; text-wrap: balance; }
+header p { font-size: 1.2rem; margin: 0 0 1.5rem; }
+h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 .8rem; }
+section { margin: 3.5rem 0; }
+section > p, section > ol, section > ul { max-width: 42rem; }
+.links { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; align-items: center; }
+.button { padding: .7rem 1.2rem; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+.button:hover { background: #0a4860; }
+.shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+li { margin-bottom: .45rem; }
+code { font: .95em ui-monospace, Consolas, monospace; }
+pre { max-width: 42rem; margin: 1rem 0; padding: .9rem 1.1rem; overflow-x: auto; border-radius: 6px; background: var(--ink); color: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: .8rem .5rem; margin: 1.4rem 0 0; padding: 0; list-style: none; max-width: none; }
+.tiles li { margin: 0; text-align: center; font-size: .9rem; color: var(--muted); }
+.tile { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; margin: 0 auto .2rem; border-radius: 5px; background: var(--tile); box-shadow: inset 0 -3px 0 var(--tile-edge); color: #2a2013; font-size: 1.6rem; font-weight: 600; line-height: 1; }
+.tile small { position: absolute; right: 9%; bottom: 10%; font-size: .7rem; }
+footer { padding-top: 1.5rem; padding-bottom: 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .92rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Suomenkielinen Scrabble</h1>
+    <p>Ilmainen sanapeli omalle koneelle. Pelaa tietokonetta vastaan tai kavereiden kanssa saman koneen ääressä.</p>
+    <div class="links">
+      <a class="button" href="https://github.com/ritalarttu/finnishScrabbleEngine/archive/refs/heads/main.zip">Lataa peli</a>
+      <a href="https://github.com/ritalarttu/finnishScrabbleEngine">Lähdekoodi GitHubissa</a>
+    </div>
+  </header>
+
+  <img class="shot" src="peli.png" width="1200" height="960" alt="Scrabble suomeksi: pelilaudalla sanoja kuten SILMUKKA ja BANJO, alla laattateline ja sivulla pistetilanne">
+
+  <section>
+    <h2>Näin pääset pelaamaan</h2>
+    <ol>
+      <li>Asenna <a href="https://www.python.org/downloads/">Python</a> 3.10 tai uudempi. Muuta ei tarvita.</li>
+      <li><a href="https://github.com/ritalarttu/finnishScrabbleEngine/archive/refs/heads/main.zip">Lataa peli</a> ja pura paketti.</li>
+      <li>Avaa komentorivi puretussa kansiossa ja käynnistä peli:</li>
+    </ol>
+    <pre><code>python -m finnish_scrabble</code></pre>
+    <p>Peli avautuu selaimeen. Se toimii omalla koneellasi, eikä siihen tarvita tunnuksia.</p>
+  </section>
+
+  <section>
+    <h2>Vastustajat ja paras siirto</h2>
+    <p>Pelaajia voi olla kahdesta neljään. Tietokoneelle voi valita tason: helppo, keskitaso, vaikea tai paras siirto, joka pelaa aina eniten pisteitä antavan siirron.</p>
+    <p>Jos jäät jumiin, painike <b>Näytä paras siirto</b> asettaa laudalle siirron, josta saat eniten pisteitä. Päätät itse, pelaatko sen.</p>
+  </section>
+
+  <section>
+    <h2>Mitkä sanat käyvät?</h2>
+    <p>Sanat tarkistetaan Kotimaisten kielten keskuksen Nykysuomen sanalistasta, josta peliin kelpaa noin 92 500 sanaa. Listalla on perusmuotoja, joten <em>talo</em> käy, mutta <em>talossa</em> ja <em>talot</em> eivät.</p>
+    <p>Peli voi hylätä väärät sanat itse, tai voitte pelata haastamalla: silloin väärän sanan saa pelata, kunnes joku haastaa sen.</p>
+  </section>
+
+  <section>
+    <h2>Suomenkielisen Scrabblen laatat ja pisteet</h2>
+    <p>Pelissä on alkuperäinen sadan laatan sarja. Laatan kulmassa on sen pistearvo ja alla kappalemäärä. Kun pelaat kaikki seitsemän laattaasi kerralla, saat 50 lisäpistettä.</p>
+    <ul class="tiles">
+      <li><span class="tile">A<small>1</small></span>10 kpl</li>
+      <li><span class="tile">I<small>1</small></span>10 kpl</li>
+      <li><span class="tile">N<small>1</small></span>9 kpl</li>
+      <li><span class="tile">T<small>1</small></span>9 kpl</li>
+      <li><span class="tile">E<small>1</small></span>8 kpl</li>
+      <li><span class="tile">S<small>1</small></span>7 kpl</li>
+      <li><span class="tile">K<small>2</small></span>5 kpl</li>
+      <li><span class="tile">L<small>2</small></span>5 kpl</li>
+      <li><span class="tile">O<small>2</small></span>5 kpl</li>
+      <li><span class="tile">Ä<small>2</small></span>5 kpl</li>
+      <li><span class="tile">U<small>3</small></span>4 kpl</li>
+      <li><span class="tile">M<small>3</small></span>3 kpl</li>
+      <li><span class="tile">H<small>4</small></span>2 kpl</li>
+      <li><span class="tile">J<small>4</small></span>2 kpl</li>
+      <li><span class="tile">P<small>4</small></span>2 kpl</li>
+      <li><span class="tile">R<small>4</small></span>2 kpl</li>
+      <li><span class="tile">V<small>4</small></span>2 kpl</li>
+      <li><span class="tile">Y<small>4</small></span>2 kpl</li>
+      <li><span class="tile">D<small>7</small></span>1 kpl</li>
+      <li><span class="tile">Ö<small>7</small></span>1 kpl</li>
+      <li><span class="tile">B<small>8</small></span>1 kpl</li>
+      <li><span class="tile">F<small>8</small></span>1 kpl</li>
+      <li><span class="tile">G<small>8</small></span>1 kpl</li>
+      <li><span class="tile">C<small>10</small></span>1 kpl</li>
+      <li><span class="tile"><small>0</small></span>tyhjä, 2 kpl</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>Sanalista: Nykysuomen sanalista, <a href="https://kaino.kotus.fi/lataa/nykysuomensanalista2024.txt">Kotimaisten kielten keskus</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fi">CC BY 4.0</a>, pelissä karsittuna. Pelin koodi on julkaistu <a href="https://github.com/ritalarttu/finnishScrabbleEngine/blob/main/LICENSE">MIT-lisenssillä</a>.</p>
+  <p>Scrabble on rekisteröity tavaramerkki. Tämä harrasteprojekti ei liity merkin omistajiin.</p>
+</footer>
+</body>
+</html>

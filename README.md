@@ -2,6 +2,8 @@
 
 Ilmainen suomenkielinen Scrabble, jota pelataan selaimessa omalla koneella: tietokonetta vastaan tai kavereiden kanssa saman koneen ääressä. Sanat tarkistetaan Kotuksen Nykysuomen sanalistasta, ja peli osaa näyttää parhaan siirron. Pelimoottori on tehty Pythonilla, ja koodi on avointa.
 
+[Pelin esittelysivu](https://ritalarttu.github.io/finnishScrabbleEngine/)
+
 *Finnish Scrabble game and engine in Python, with a computer opponent and a best-move finder.*
 
 ![Suomenkielinen Scrabble selaimessa: pelilauta, laattateline ja pistetilanne](docs/peli.png)
