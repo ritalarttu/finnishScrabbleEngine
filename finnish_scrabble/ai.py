@@ -15,7 +15,7 @@ from .tiles import (
     letter_multiplier, word_multiplier,
 )
 
-LEVELS = ("helppo", "keskitaso", "vaikea")
+LEVELS = ("helppo", "keskitaso", "vaikea", "paras")
 
 
 class Move(NamedTuple):
@@ -168,10 +168,30 @@ def _leave_after(rack, used):
     return remaining
 
 
+def _outlook(game, move):
+    """Arvio siitä, paljonko siirron jälkeen käteen jäävät laatat hyödyttävät."""
+    leave = _leave_after(game.current.rack, (p.tile for p in move.placements))
+    if not game.bag:  # lopussa käteen jäävät laatat ovat pelkkää miinusta
+        return -2 * sum(POINTS[tile] for tile in leave) + (20 if not leave else 0)
+    return leave_value(leave)
+
+
+def best_move(game):
+    """Vuorossa olevan pelaajan eniten pisteitä antava siirto, tai None.
+
+    Haku käy läpi kaikki sallitut siirrot, joten parempaa pistemäärää ei ole.
+    Tasapisteissä valitaan siirto, josta jää käteen paremmat laatat.
+    """
+    moves = find_moves(game.board, game.current.rack, game.lexicon)
+    return max(moves, key=lambda m: (m.score, _outlook(game, m), m.placements), default=None)
+
+
 def choose_move(game, rng=None):
     """Valitsee siirron nykyiselle pelaajalle tason mukaan, tai None."""
     rng = rng or game.rng
     player = game.current
+    if player.level == "paras":
+        return best_move(game)
     moves = find_moves(game.board, player.rack, game.lexicon)
     if not moves:
         return None
@@ -180,14 +200,7 @@ def choose_move(game, rng=None):
         return rng.choice(moves[: max(1, len(moves) * 3 // 4)])
     if player.level == "keskitaso":
         return rng.choice(moves[-max(1, len(moves) // 10):])
-
-    def value(move):
-        leave = _leave_after(player.rack, (p.tile for p in move.placements))
-        if not game.bag:  # lopussa käteen jäävät laatat ovat pelkkää miinusta
-            return move.score - 2 * sum(POINTS[tile] for tile in leave) + (20 if not leave else 0)
-        return move.score + leave_value(leave)
-
-    return max(moves, key=value)
+    return max(moves, key=lambda move: move.score + _outlook(game, move))
 
 
 def take_turn(game):

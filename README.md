@@ -12,7 +12,11 @@ python -m finnish_scrabble
 
 Peli avautuu selaimeen osoitteeseen `http://localhost:8765`. Portin voi vaihtaa: `--port 9000`. Keskeneräinen peli säilyy niin kauan kuin palvelin on käynnissä.
 
-Pelaajia voi olla 2–4, ihmisiä samalla koneella tai tietokonevastustajia (helppo, keskitaso, vaikea).
+Pelaajia voi olla 2–4, ihmisiä samalla koneella tai tietokonevastustajia (helppo, keskitaso, vaikea, paras siirto).
+
+Omalla vuorolla **Näytä paras siirto** asettaa laudalle siirron, josta saa eniten pisteitä. Siirto pelataan vasta, kun painat Pelaa sana.
+
+Taso **paras siirto** pelaa joka vuorolla eniten pisteitä antavan siirron. Taso **vaikea** ottaa huomioon myös käteen jäävät laatat, joten se voi jättää pisteitä ottamatta saadakseen niitä myöhemmin enemmän.
 
 ## Säännöt
 
@@ -38,12 +42,13 @@ Kotuksen listalla on hakusanoja, joten **taivutusmuodot eivät käy**: `talo` k�
 
 ```python
 from finnish_scrabble import Game, Lexicon, Placement, Player
-from finnish_scrabble.ai import find_moves, take_turn
+from finnish_scrabble.ai import best_move, take_turn
 
 game = Game([Player("Anna"), Player("Kone", level="vaikea")], Lexicon.load())
-moves = find_moves(game.board, game.current.rack, game.lexicon)
-best = max(moves, key=lambda move: move.score)
-game.play(best.placements)
+best = best_move(game)  # eniten pisteitä antava siirto, tai None
+if best:
+    print(best.score)
+    game.play(best.placements)
 ```
 
 | Tiedosto | Sisältö |

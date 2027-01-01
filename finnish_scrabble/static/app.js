@@ -7,7 +7,7 @@ const SQUARES = {
   3: ["3S", "kolminkertainen sana"], 2: ["2S", "kaksinkertainen sana"],
   t: ["3K", "kolminkertainen kirjain"], d: ["2K", "kaksinkertainen kirjain"],
 };
-const LEVELS = { helppo: "helppo", keskitaso: "keskitaso", vaikea: "vaikea" };
+const LEVELS = { helppo: "helppo", keskitaso: "keskitaso", vaikea: "vaikea", paras: "paras siirto" };
 const AI_DELAY = 700;
 
 let gameId = null;
@@ -121,6 +121,38 @@ async function changed() {
     message = { text: errorText(error), error: true };
   }
   render();
+}
+
+/** Asettaa eniten pisteitä antavan siirron laudalle, mutta ei pelaa sitä. */
+async function showBest() {
+  if (!myTurn()) return;
+  busy = true;
+  render();
+  let best;
+  try {
+    best = (await api(`/api/games/${gameId}/best`, {})).placements;
+  } catch (error) {
+    message = { text: errorText(error), error: true };
+  } finally {
+    busy = false;
+    render();
+  }
+  if (!best) return;
+  recallAll();
+  for (const { row, col, letter, blank } of best) {
+    const tile = hand.find((t) => t.row === null && t.tile === (blank ? BLANK : letter));
+    Object.assign(tile, { row, col, letter });
+  }
+  selected = null;
+  changed();
+  if (!best.length) {
+    message = { text: "Näillä laatoilla ei voi pelata mitään sanaa. Vaihda laattoja tai ohita vuoro." };
+    render();
+  }
+}
+
+function recallAll() {
+  for (const tile of pending()) Object.assign(tile, { row: null, col: null, letter: tile.tile });
 }
 
 function askLetter() {
@@ -307,6 +339,7 @@ function render() {
   $("exchange-actions").hidden = !exchanging;
   $("play").disabled = !active || !pending().length;
   $("recall").disabled = !active || !pending().length;
+  $("best").disabled = !active;
   $("shuffle").disabled = !active;
   $("exchange").disabled = !active || !state.canExchange;
   $("exchange").title = state.canExchange ? "" : "Pussissa pitää olla vähintään 7 laattaa";
@@ -425,10 +458,8 @@ $("setup-form").onsubmit = async (event) => {
 
 $("add-player").onclick = () => addPlayerRow(`Pelaaja ${$("player-rows").children.length + 1}`);
 $("play").onclick = () => act("play", { placements: placements() });
-$("recall").onclick = () => {
-  for (const tile of pending()) Object.assign(tile, { row: null, col: null, letter: tile.tile });
-  changed();
-};
+$("recall").onclick = () => { recallAll(); changed(); };
+$("best").onclick = showBest;
 $("shuffle").onclick = () => {
   for (let i = hand.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

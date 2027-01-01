@@ -43,6 +43,21 @@ class AppTest(unittest.TestCase):
         with self.assertRaises(IllegalMove):
             self.app.act(game, "pass", {})
 
+    def test_best_move_is_shown_but_not_played(self):
+        game = self.start([ANNA, KONE])
+        result = self.app.act(game, "best", {})
+        json.dumps(result)
+        self.assertEqual("".join(p["letter"] for p in result["placements"]), "TALO")
+        self.assertEqual((game.turn, game.players[0].score, game.is_empty), (0, 0, True))
+        self.app.act(game, "play", result)
+        self.assertGreater(game.players[0].score, 0)
+
+        game.players[0].rack, game.turn = ["C"] * 7, 0
+        self.assertEqual(self.app.act(game, "best", {}), {"placements": []})
+        game.turn = 1  # tietokoneen laattoja ei paljasteta
+        with self.assertRaises(IllegalMove):
+            self.app.act(game, "best", {})
+
     def test_computer_challenges_invalid_word(self):
         game = self.start([ANNA, KONE], challenge=True)
         state = self.app.act(game, "play", tiles("TAO"))

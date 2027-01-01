@@ -2,7 +2,7 @@ import random
 import unittest
 from collections import Counter
 
-from finnish_scrabble.ai import choose_move, find_moves, take_turn
+from finnish_scrabble.ai import best_move, choose_move, find_moves, take_turn
 from finnish_scrabble.game import Cell, Game, IllegalMove, Placement, Player
 from finnish_scrabble.lexicon import Lexicon, is_playable
 from finnish_scrabble.tiles import BLANK, LAYOUT, SIZE, full_bag
@@ -250,6 +250,27 @@ class MoveSearchTest(unittest.TestCase):
         found = {tuple(move) for move in find_moves(game.board, rack, lexicon)}
         self.assertGreater(len(expected), 20)
         self.assertEqual(found, expected)
+
+    def test_best_move_has_the_highest_score(self):
+        game = new_game(seed=11, level="vaikea")
+        turns = 0
+        while not game.finished:
+            moves = find_moves(game.board, game.current.rack, game.lexicon)
+            best = best_move(game)
+            self.assertEqual(best is None, not moves)
+            if best:
+                # Pisteet lasketaan sääntömoottorilla, ei haun omalla laskurilla.
+                scores = [game.evaluate(move.placements).score for move in moves]
+                self.assertEqual(game.evaluate(best.placements).score, max(scores))
+            take_turn(game)
+            turns += 1
+        self.assertGreater(turns, 10)
+
+    def test_best_level_plays_best_move(self):
+        game = new_game(seed=3, level="paras")
+        best = best_move(game)
+        take_turn(game)
+        self.assertEqual(game.players[0].score, best.score)
 
     def test_no_moves(self):
         game = new_game(lexicon=Lexicon(["talo"]))

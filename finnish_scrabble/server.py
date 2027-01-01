@@ -11,7 +11,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from .ai import LEVELS, take_turn
+from .ai import LEVELS, best_move, take_turn
 from .game import Game, IllegalMove, Placement, Player
 from .lexicon import Lexicon
 from .tiles import LAYOUT, MIN_BAG_FOR_EXCHANGE, POINTS
@@ -60,6 +60,11 @@ class App:
             return preview(game, parse_placements(data))
         if action != "challenge" and not game.finished and game.current.is_ai:
             raise IllegalMove("Nyt on tietokoneen vuoro.")
+        if action == "best":
+            if game.finished:
+                raise IllegalMove("Peli on päättynyt.")
+            move = best_move(game)
+            return {"placements": [p._asdict() for p in move.placements] if move else []}
         if action == "play":
             mover = game.turn
             evaluation = game.play(parse_placements(data))
