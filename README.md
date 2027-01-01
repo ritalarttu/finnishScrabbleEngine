@@ -60,6 +60,10 @@ game.play(best.placements)
 python -m unittest
 ```
 
+## Lisenssi
+
+Koodi on julkaistu [MIT-lisenssillä](LICENSE). Se ei koske Kotuksen sanalistaa, jolla on oma lisenssinsä (katso Lähteet).
+
 ## Lähteet
 
 Nykysuomen sanalista. Kotimaisten kielten keskus. Päivitetty 30.4.2024 [viitattu 2.1.2027]. Saatavissa <https://kaino.kotus.fi/lataa/nykysuomensanalista2024.txt>. Lisenssi: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi). Tiedosto on repossa muuttamattomana, ja karsinta tehdään pelin käynnistyessä.
