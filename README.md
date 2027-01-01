@@ -1,0 +1,67 @@
+# finnishScrabbleEngine
+
+Suomenkielinen Scrabble: Pythonilla tehty pelimoottori, tietokonevastustaja ja selaimessa toimiva peli. Sanat tarkistetaan Kotuksen Nykysuomen sanalistasta.
+
+## Pelaaminen
+
+Tarvitset Python 3.10:n tai uudemman. Muita riippuvuuksia ei ole.
+
+```
+python -m finnish_scrabble
+```
+
+Peli avautuu selaimeen osoitteeseen `http://localhost:8765`. Portin voi vaihtaa: `--port 9000`. Keskeneräinen peli säilyy niin kauan kuin palvelin on käynnissä.
+
+Pelaajia voi olla 2–4, ihmisiä samalla koneella tai tietokonevastustajia (helppo, keskitaso, vaikea).
+
+## Säännöt
+
+- Lauta on 15 × 15 ruutua, ja laattoja on 100 alkuperäisen suomenkielisen sarjan mukaan (ei W-laattaa, joka lisättiin myöhemmin).
+- Aloittaja arvotaan nostamalla laatat: lähinnä A:ta oleva aloittaa, ja tyhjä laatta voittaa kaikki.
+- Ensimmäinen sana kulkee keskiruudun kautta, ja myöhempien pitää liittyä laudalla oleviin laattoihin.
+- Erikoisruudut vaikuttavat vain sillä vuorolla, jolla ne peitetään.
+- Kaikkien seitsemän laatan pelaamisesta saa 50 lisäpistettä.
+- Laattoja voi vaihtaa, kun pussissa on vähintään seitsemän laattaa. Vaihto vie vuoron.
+- Peli päättyy, kun pussi on tyhjä ja joku pelaa viimeisen laattansa, tai kun kaikki ohittavat vuoronsa kahdesti peräkkäin.
+- Lopuksi jokaiselta vähennetään käteen jääneiden laattojen pisteet. Laattansa loppuun pelannut saa muiden vähennykset itselleen.
+
+Sanojen tarkistukseen on kaksi tapaa:
+
+- **Automaattinen**: peli hylkää sanat, joita ei ole listalla.
+- **Haastaminen**: väärän sanan voi pelata, mutta sen voi haastaa. Jos haaste onnistuu, siirto perutaan ja sen tekijä menettää vuoronsa. Jos sana olikin oikein, haastaja menettää vuoronsa. Tietokone haastaa aina väärän sanan.
+
+## Hyväksytyt sanat
+
+Kotuksen listalla on hakusanoja, joten **taivutusmuodot eivät käy**: `talo` käy, `talossa` ja `talot` eivät. Listasta on karsittu sanat, joita Scrabblessa ei voi pelata: erisnimet, lyhenteet, yhdysosat, väliviivalliset sanat ja sanaliitot sekä yli 15-kirjaimiset sanat. Pois jäävät myös sanat, joissa on muita kirjaimia kuin A–Z, Å, Ä ja Ö. Jäljelle jää noin 92 500 sanaa.
+
+## Moottorin käyttö koodista
+
+```python
+from finnish_scrabble import Game, Lexicon, Placement, Player
+from finnish_scrabble.ai import find_moves, take_turn
+
+game = Game([Player("Anna"), Player("Kone", level="vaikea")], Lexicon.load())
+moves = find_moves(game.board, game.current.rack, game.lexicon)
+best = max(moves, key=lambda move: move.score)
+game.play(best.placements)
+```
+
+| Tiedosto | Sisältö |
+| --- | --- |
+| `game.py` | säännöt, pisteet, vuorot ja haastaminen |
+| `ai.py` | kaikkien sallittujen siirtojen haku ja vastustajan tasot |
+| `lexicon.py` | sanalistan lukeminen ja karsinta |
+| `tiles.py` | laatat ja laudan erikoisruudut |
+| `server.py`, `static/` | paikallinen palvelin ja käyttöliittymä |
+
+## Testit
+
+```
+python -m unittest
+```
+
+## Lähteet
+
+Nykysuomen sanalista. Kotimaisten kielten keskus. Päivitetty 30.4.2024 [viitattu 2.1.2027]. Saatavissa <https://kaino.kotus.fi/lataa/nykysuomensanalista2024.txt>. Lisenssi: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fi). Tiedosto on repossa muuttamattomana, ja karsinta tehdään pelin käynnistyessä.
+
+Scrabble on rekisteröity tavaramerkki. Tämä harrasteprojekti ei liity merkin omistajiin.

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suomenkielinen Scrabble</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="setup" hidden>
+  <h1>Scrabble suomeksi</h1>
+  <form id="setup-form">
+    <fieldset>
+      <legend>Pelaajat</legend>
+      <div id="player-rows"></div>
+      <button type="button" id="add-player" class="quiet">Lisää pelaaja</button>
+    </fieldset>
+    <fieldset>
+      <legend>Sanojen tarkistus</legend>
+      <label class="option">
+        <input type="radio" name="mode" value="auto" checked>
+        <span><b>Automaattinen</b>Peli hylkää sanat, joita ei ole Kotuksen sanalistalla.</span>
+      </label>
+      <label class="option">
+        <input type="radio" name="mode" value="challenge">
+        <span><b>Haastaminen</b>Väärän sanan voi pelata, mutta vastustaja voi haastaa sen. Väärässä ollut menettää vuoron.</span>
+      </label>
+    </fieldset>
+    <p id="setup-error" class="error" role="alert"></p>
+    <button class="primary">Aloita peli</button>
+  </form>
+</main>
+
+<main id="game" hidden>
+  <section id="table">
+    <div id="board" role="grid" aria-label="Pelilauta"></div>
+    <p id="status" role="status"></p>
+    <div id="rack" aria-label="Laattateline"></div>
+    <div id="actions">
+      <button id="play" class="primary">Pelaa sana</button>
+      <button id="recall">Palauta laatat</button>
+      <button id="shuffle">Sekoita</button>
+      <button id="exchange">Vaihda laattoja</button>
+      <button id="pass">Ohita vuoro</button>
+      <button id="challenge">Haasta</button>
+    </div>
+    <div id="exchange-actions" hidden>
+      <button id="exchange-confirm" class="primary">Vaihda valitut</button>
+      <button id="exchange-cancel">Peruuta</button>
+    </div>
+  </section>
+  <aside>
+    <div id="scores"></div>
+    <p id="bag"></p>
+    <h2>Siirrot</h2>
+    <ol id="log"></ol>
+    <button id="new-game" class="quiet">Uusi peli</button>
+  </aside>
+</main>
+
+<dialog id="blank-dialog">
+  <h2>Mikä kirjain tyhjä laatta on?</h2>
+  <div id="blank-letters"></div>
+</dialog>
+
+<dialog id="curtain">
+  <h2 id="curtain-title"></h2>
+  <p>Muut katsovat hetken muualle.</p>
+  <button id="curtain-ready" class="primary">Näytä laattani</button>
+</dialog>
+
+<dialog id="confirm-dialog">
+  <h2 id="confirm-title"></h2>
+  <div class="row">
+    <button id="confirm-yes" class="primary"></button>
+    <button id="confirm-no">Peruuta</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
