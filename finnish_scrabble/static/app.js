@@ -502,6 +502,24 @@ for (const letter of LETTERS) {
 }
 dropZone($("rack"), (tile) => recall(tile));
 
+// --- Teema: tumma on oletus, valinta muistetaan ---
+
+const root = document.documentElement;
+
+function labelTheme() {
+  const label = root.dataset.theme === "light" ? "Vaihda tummaan teemaan" : "Vaihda vaaleaan teemaan";
+  $("theme").title = label;
+  $("theme").setAttribute("aria-label", label);
+}
+
+$("theme").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+  localStorage.setItem("theme", root.dataset.theme);
+  labelTheme();
+};
+labelTheme();
+$("theme").hidden = false;
+
 addPlayerRow("Pelaaja 1");
 addPlayerRow("Tietokone", "keskitaso");
 (async () => {
